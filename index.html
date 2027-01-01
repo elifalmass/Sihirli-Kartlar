@@ -2109,63 +2109,17 @@ kalem.style.cssText =
       seciliGrup === 'okuloncesi' ? '📖' : 'Book';
 
     secenekler.append(kalem, hedef, diger);
-
-    let tutuldu = false;
-
-    kalem.onpointerdown = function(e) {
-      tutuldu = true;
-      kalem.setPointerCapture(e.pointerId);
-    };
-
-    kalem.onpointermove = function(e) {
-      if (!tutuldu) return;
-
-      const kutu = kalem.getBoundingClientRect();
-
-      kalem.style.transform =
-        'translate(' +
-        (e.clientX - kutu.left - kutu.width / 2) + 'px,' +
-        (e.clientY - kutu.top - kutu.height / 2) + 'px)';
-    };
-
-    kalem.onpointerup = function(e) {
-  if (!tutuldu) return;
-
-  const sinir = hedef.getBoundingClientRect();
-
-  const hedefte = 
-    e.clientX >= sinir.left &&
-    e.clientX <= sinir.right &&
-    e.clientY >= sinir.top &&
-    e.clientY <= sinir.bottom;
-
-  tutuldu = false;
-  kalem.style.transform = '';
-
-  if (hedefte) {
-    dogru();
-  } else {
-    anlat('Kalemi eşleşen karta sürükle.');
-  }
-};
-
-    let suruklenen = null;
-
+   let suruklenen = null;
 kalem.onpointerdown = function(e) {
   if (suruklenen) return;
-
   e.preventDefault();
-
   suruklenen = kalem.cloneNode(true);
   suruklenen.style.cssText =
     'position:fixed;pointer-events:none;z-index:9999;' +
     'transform:translate(-50%,-50%);font-size:28px;';
-
   document.body.appendChild(suruklenen);
-
   suruklenen.style.left = e.clientX + 'px';
   suruklenen.style.top = e.clientY + 'px';
-
   kalem.setPointerCapture(e.pointerId);
 };
 
