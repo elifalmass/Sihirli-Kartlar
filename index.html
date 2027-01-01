@@ -2003,7 +2003,6 @@ function alistirmaGoster(kategori, alan, baslat) {
 
   alan.appendChild(kutu);
 
- function anlat(metin) {}
 
   let tamamlandi = false;
 
@@ -2013,7 +2012,6 @@ function alistirmaGoster(kategori, alan, baslat) {
 
     kutu.innerHTML = '✨';
     kutu.style.fontSize = '48px';
-    anlat('Aferin! Şimdi oyun başlıyor.');
 
     setTimeout(function() {
       if (kutu.isConnected) baslat();
@@ -2057,7 +2055,6 @@ function alistirmaGoster(kategori, alan, baslat) {
       secenekler.appendChild(kart);
     });
 
-    anlat('Kartları çevir ve iki kediyi bul.');
   }
 
   else if (kategori === 'Meyve ve sebzeler') {
@@ -2076,17 +2073,14 @@ function alistirmaGoster(kategori, alan, baslat) {
           if (resim === '🍌') {
             dogru();
           } else {
-            anlat('Bir daha dene.');
           }
         };
 
         secenekler.appendChild(buton);
       });
 
-      anlat('Kaybolan meyveyi bul.');
     }, 3000);
 
-    anlat('Meyvelere dikkatlice bak.');
   }
 
   else if (kategori === 'Okul eşyaları') {
@@ -2146,7 +2140,6 @@ kalem.onpointerup = function(e) {
   ) {
     dogru();
   } else {
-    anlat('Kalemi eşleşen karta sürükle.');
   }
 };
 
@@ -2155,7 +2148,6 @@ kalem.onpointercancel = function() {
   suruklenen = null;
 };
 
-    anlat('Kalemi tut ve eşleşen karta sürükle.');
   }
 
   else if (kategori === 'Günlük eylemler') {
@@ -2216,7 +2208,6 @@ kalem.onpointercancel = function() {
       if (Math.abs(toplamDonus) >= Math.PI / 2) {
         dogru();
       } else {
-        anlat('Çarkı biraz daha döndür.');
       }
     };
 
@@ -2224,7 +2215,6 @@ kalem.onpointercancel = function() {
       tutuldu = false;
     };
 
-    anlat('Çarkı tut ve döndür.');
   }
 }
   let acikKartlar = [];
