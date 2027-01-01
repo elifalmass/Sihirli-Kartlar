@@ -482,6 +482,8 @@ function saatTikla() {
 }
 
 function kategoriSayaciniBaslat() {
+  oyuncuPuani = 0;
+  document.getElementById('puan').textContent = 'Puan: 0';
   document.getElementById('oyunSaati').classList.add('saatCalisiyor');
 saatSesiniHazirla();
   if (kategoriSayaci) {

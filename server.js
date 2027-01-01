@@ -53,14 +53,18 @@ const puanEkle = veritabani.prepare(
 );
 
 const puanlariGetir = veritabani.prepare(`
-  SELECT
-    name,
-    MAX(score) AS score,
-    MIN(duration_seconds) AS durationSeconds
-  FROM scores
-  WHERE category = ? AND player_group = ?
-  GROUP BY name
-  ORDER BY durationSeconds ASC, score DESC
+  SELECT name, score, durationSeconds
+  FROM (
+    SELECT name, score, duration_seconds AS durationSeconds,
+      ROW_NUMBER() OVER (
+        PARTITION BY name
+        ORDER BY duration_seconds ASC, score DESC, id DESC
+      ) AS sira
+    FROM scores
+    WHERE category = ? AND player_group = ?
+  )
+  WHERE sira = 1
+  ORDER BY durationSeconds ASC, score DESC, name ASC
   LIMIT 10
 `);
 
