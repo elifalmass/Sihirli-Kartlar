@@ -409,7 +409,7 @@ box-sizing: border-box;
       style="padding-left:22px;font-size:14px;">
   </ol>
 </details>
-<div id="kategoriOzeti"></div>
+
 <script>
   let seciliGrup = '';
   let oyuncuAdi = '';
@@ -1490,7 +1490,6 @@ if (hedefKart !== kartlar[sira]) {
     esya.style.opacity = '0.4';
     esya.style.cursor = 'default';
 
-
     oyuncuPuani += 10;
 
     document.getElementById('puan').textContent =
@@ -2003,7 +2002,6 @@ function alistirmaGoster(kategori, alan, baslat) {
 
   alan.appendChild(kutu);
 
-
   let tamamlandi = false;
 
   function dogru() {
@@ -2216,7 +2214,7 @@ kalem.onpointercancel = function() {
 }
   let acikKartlar = [];
   let eslesenCiftSayisi = 0;
-  function kartKontrolEt(kart, hayvan, icerik, taraf) {
+  function kartKontrolEt(kart, hayvan, taraf) {
   if (kart.disabled || acikKartlar.includes(kart)) {
     return;
   }
@@ -2291,7 +2289,7 @@ resimKarti.innerHTML =
   '<span class="kart-arka">' + kartResmi + '</span>' +
   '</span>';
     resimKarti.addEventListener('click', function() {
-      kartKontrolEt(resimKarti, hayvan, hayvan.resim, 'ilk');
+      kartKontrolEt(resimKarti, hayvan, 'ilk');
     });
     kartAlani.appendChild(resimKarti);
 
@@ -2312,7 +2310,7 @@ kelimeKarti.innerHTML =
   '<span class="kart-arka">' + kelimeKartiIcerigi + '</span>' +
   '</span>';
    kelimeKarti.addEventListener('click', function() {
-  kartKontrolEt(kelimeKarti, hayvan, kelimeKartiIcerigi, 'ikinci');
+  kartKontrolEt(kelimeKarti, hayvan, 'ikinci');
 });
     kartAlani.appendChild(kelimeKarti);
   });
