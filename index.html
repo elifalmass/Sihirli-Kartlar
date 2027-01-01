@@ -353,6 +353,10 @@ box-sizing: border-box;
   transform-origin: center;
   scale: 1.10;
 }
+button.secim-kilitli:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 </style>
 </head>
 <body>
@@ -412,6 +416,24 @@ box-sizing: border-box;
 
 <script>
   let seciliGrup = '';
+  let oyunKilitli = false;
+
+  function secimKilidiniAyarla(kilitli) {
+    oyunKilitli = kilitli;
+    document.querySelectorAll('button[onclick^="kategoriSec("], button[onclick^="grupSec("]').forEach(function(buton) {
+      buton.disabled = kilitli;
+      buton.classList.toggle('secim-kilitli', kilitli);
+    });
+  }
+
+  function yenidenOyunuBaslat(baslat) {
+    if (oyunKilitli || !seciliKategori || !seciliGrup) return;
+    secimKilidiniAyarla(true);
+    document.getElementById('liderTablosu').style.display = 'none';
+    gecmisSkorlariGoster(seciliKategori);
+    kategoriSayaciniBaslat();
+    baslat();
+  }
   let oyuncuAdi = '';
   let oyuncuPuani = 0;
   function yanlisPuanDusur() {
@@ -482,6 +504,8 @@ saatSesiniHazirla();
   }, 1000);
 }
 function kategoriTamamlandi() {
+  if (!oyunKilitli) return;
+  secimKilidiniAyarla(false);
   document.getElementById('gecmisSkorlar').hidden = true;
   document.getElementById('oyunSaati').classList.remove('saatCalisiyor');
   if (kategoriSayaci) {
@@ -606,6 +630,7 @@ for (let j = 0; j < 10; j++) {
 }
 
  function grupSec(grup) {
+  if (oyunKilitli) return;
   if (seciliGrup !== grup) {
     oyuncuAdi = '';
     oyuncuPuani = 0;
@@ -1522,7 +1547,9 @@ if (hedefKart !== kartlar[sira]) {
 
       yeniden.setAttribute('aria-label', 'Play again');
 
-      yeniden.onclick = gizliSinifBaslat;
+      yeniden.onclick = function() {
+        yenidenOyunuBaslat(gizliSinifBaslat);
+      };
 
       kartAlani.appendChild(yeniden);
     }
@@ -1762,8 +1789,10 @@ toz.style.boxShadow =
     yeniden.setAttribute('aria-label', 'Play again');
 
     yeniden.onclick = function() {
-      kayipTur = 0;
-      kayipMeyveBaslat();
+      yenidenOyunuBaslat(function() {
+        kayipTur = 0;
+        kayipMeyveBaslat();
+      });
     };
 
     bitis.appendChild(yeniden);
@@ -1830,6 +1859,7 @@ function gecmisSkorlariGoster(kategori) {
     });
 }
   function kategoriSec(kategori) {
+  if (oyunKilitli) return;
     if (!seciliGrup) {
   document.getElementById('sonuc').textContent =
     'Önce oyuncu grubunu seç.';
@@ -1849,6 +1879,7 @@ if (!oyuncuAdi) {
   return;
 }
   seciliKategori = kategori;
+  secimKilidiniAyarla(true);
 
   clearInterval(kategoriSayaci);
   document.getElementById('oyunSaati')
@@ -2266,7 +2297,7 @@ tekrarButonu.textContent =
   seciliGrup === 'okuloncesi' ? '↻' : 'Play again';
 
 tekrarButonu.onclick = function() {
-  kartlariGoster();
+  yenidenOyunuBaslat(kartlariGoster);
 };
 
 document.getElementById('kartAlani').appendChild(tekrarButonu);
