@@ -500,16 +500,20 @@ function kategoriTamamlandi() {
   liste.innerHTML = '';
   tablo.style.display = 'block';
 
+  const kategori = seciliKategori;
+  const grup = seciliGrup;
   window.skoruKaydet(
     oyuncuAdi,
     oyuncuPuani,
-    seciliKategori,
-    sure
+    kategori,
+    sure,
+    grup
   )
     .then(function() {
-      return window.liderTablosunuGetir(seciliKategori);
+      return window.liderTablosunuGetir(kategori, grup);
     })
     .then(function(oyuncular) {
+      if (seciliKategori !== kategori || seciliGrup !== grup) return;
       liste.innerHTML = '';
 
       oyuncular.forEach(function(oyuncu, sira) {
@@ -604,6 +608,15 @@ for (let j = 0; j < 10; j++) {
  function grupSec(grup) {
   if (seciliGrup !== grup) {
     oyuncuAdi = '';
+    oyuncuPuani = 0;
+    seciliKategori = '';
+    clearInterval(kategoriSayaci);
+    document.getElementById('puan').textContent = '0';
+    document.getElementById('kartAlani').innerHTML = '';
+    document.getElementById('liderTablosu').style.display = 'none';
+    document.getElementById('gecmisSkorlar').hidden = true;
+    document.getElementById('oyunSaati').classList.remove('saatCalisiyor');
+    document.getElementById('kategoriSuresi').textContent = '⏰ Süre: 0 sn';
   }
 
   seciliGrup = grup;
@@ -1780,17 +1793,19 @@ toz.style.boxShadow =
   }, 4000);
 }
 function gecmisSkorlariGoster(kategori) {
+  const grup = seciliGrup;
   const kutu = document.getElementById('gecmisSkorlar');
   const liste = document.getElementById('gecmisSkorListesi');
 
   kutu.hidden = false;
   kutu.open = window.innerWidth > 600;
   kutu.dataset.kategori = kategori;
+  kutu.dataset.grup = grup;
   liste.innerHTML = 'Yükleniyor…';
 
-  window.liderTablosunuGetir(kategori)
+  window.liderTablosunuGetir(kategori, grup)
     .then(function(oyuncular) {
-      if (kutu.dataset.kategori !== kategori) return;
+      if (kutu.dataset.kategori !== kategori || kutu.dataset.grup !== grup || seciliGrup !== grup || seciliKategori !== kategori) return;
 
       liste.innerHTML = '';
 
@@ -2409,7 +2424,7 @@ function yumusakSesCal() {
 }
 </script>
 <script>
- window.skoruKaydet = function(ad, puan, kategori, sure) {
+ window.skoruKaydet = function(ad, puan, kategori, sure, grup) {
   return fetch('/api/scores', {
     method: 'POST',
     headers: {
@@ -2419,7 +2434,8 @@ function yumusakSesCal() {
       name: ad,
       score: puan,
       category: kategori,
-      durationSeconds: sure
+      durationSeconds: sure,
+      group: grup
     })
   }).then(function(response) {
     if (!response.ok) {
@@ -2429,9 +2445,9 @@ function yumusakSesCal() {
     return response.json();
   });
 };
- window.liderTablosunuGetir = function(kategori) {
+ window.liderTablosunuGetir = function(kategori, grup) {
   return fetch(
-    '/api/scores?category=' + encodeURIComponent(kategori)
+    '/api/scores?category=' + encodeURIComponent(kategori) + '&group=' + encodeURIComponent(grup)
   ).then(function(response) {
     if (!response.ok) {
       throw new Error('Puan tablosu alınamadı.');

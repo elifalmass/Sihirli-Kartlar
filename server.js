@@ -36,8 +36,20 @@ if (!mevcutSutunlar.some(function(sutun) {
   );
 }
 
+if (!mevcutSutunlar.some(function(sutun) {
+  return sutun.name === 'player_group';
+})) {
+  veritabani.exec(
+    "ALTER TABLE scores ADD COLUMN player_group TEXT NOT NULL DEFAULT 'unknown'"
+  );
+}
+
+function gecerliGrup(grup) {
+  return grup === 'okuloncesi' || grup === 'ilkokul';
+}
+
 const puanEkle = veritabani.prepare(
-  'INSERT INTO scores (name, score, category, duration_seconds) VALUES (?, ?, ?, ?)'
+  'INSERT INTO scores (name, score, category, duration_seconds, player_group) VALUES (?, ?, ?, ?, ?)'
 );
 
 const puanlariGetir = veritabani.prepare(`
@@ -46,7 +58,7 @@ const puanlariGetir = veritabani.prepare(`
     MAX(score) AS score,
     MIN(duration_seconds) AS durationSeconds
   FROM scores
-  WHERE category = ?
+  WHERE category = ? AND player_group = ?
   GROUP BY name
   ORDER BY durationSeconds ASC, score DESC
   LIMIT 10
@@ -65,13 +77,14 @@ const sunucu = http.createServer(function(req, res) {
   const yol = adres.pathname;
   if (req.method === 'GET' && yol === '/api/scores') {
   const kategori = adres.searchParams.get('category');
+  const grup = adres.searchParams.get('group');
 
-  if (!kategori) {
+  if (!kategori || !gecerliGrup(grup)) {
     jsonGonder(res, 400, { error: 'Kategori gönderilmedi.' });
     return;
   }
 
-  jsonGonder(res, 200, puanlariGetir.all(kategori));
+  jsonGonder(res, 200, puanlariGetir.all(kategori, grup));
   return;
 }
 
@@ -89,12 +102,14 @@ const sunucu = http.createServer(function(req, res) {
         const puan = bilgi.score;
         const kategori = String(bilgi.category || '').trim();
         const sure = bilgi.durationSeconds;
+        const grup = bilgi.group;
        if (
   ad.length === 0 ||
   ad.length > 30 ||
   !Number.isInteger(puan) ||
   puan < 0 ||
   kategori.length === 0 ||
+  !gecerliGrup(grup) ||
   !Number.isInteger(sure) ||
   sure < 0
 ) {
@@ -104,7 +119,7 @@ const sunucu = http.createServer(function(req, res) {
           return;
         }
 
-        puanEkle.run(ad, puan, kategori,sure);
+        puanEkle.run(ad, puan, kategori, sure, grup);
 
         jsonGonder(res, 201, {
           ok: true,
